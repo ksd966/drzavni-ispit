@@ -423,7 +423,7 @@ const DATA = {"docs":["ZDR nega (bitno)","Nova pitanja NEGA (1. dec)","Najčeš�
 (function(){
 "use strict";
 /* ============ constants ============ */
-const VERSION = "4.6";
+const VERSION = "4.7";
 const PWA = true;   // true u verziji koja se instalira na telefon (docs/)
 const STANDALONE = !!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone===true;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -1652,7 +1652,8 @@ function initPWA(){
    Samo prava aplikacija (APP_URL). Šalje se samo brojanje, nikad ime, odgovori ni rezultati:
    uredjaji – jednom po telefonu · start-GGGGMMDD – dan kad je na tom telefonu počelo učenje (i za one koji su počeli
    pre brojača, pa se vidi istorija od objavljivanja) · pre-brojaca · imena – svako novo ime na telefonu ·
-   aktivni-GGGGMMDD – jednom dnevno po telefonu · otvaranja. Brojke: brojac.html */
+   aktivni-GGGGMMDD – jednom dnevno po telefonu · otvaranja · dani-3 / dani-7 – jednom po telefonu kad na njemu ima
+   bar 3 / 7 dana u kojima je urađeno bar jedno pitanje (računa se i unazad, iz istorije na telefonu). Brojke: brojac.html */
 const CNT_BASE="https://abacus.jasoncameron.dev/hit/drzavni-ispit-ksd966/", CNT_KEY="skr_cnt_v1", CNT_START="20261022";
 // GoatCounter (nalog ksd996): posete po danima, odakle ljudi dolaze, telefoni – bez kolačića i ličnih podataka
 const GC_URL="https://ksd996.goatcounter.com/count";
@@ -1676,6 +1677,9 @@ function repFlush(){ const gc=window.goatcounter; if(!cntOn()||navigator.onLine=
 let cntBusy=false;
 function ymd(t){const d=new Date(t);return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
 async function cntHit(k){try{const r=await fetch(CNT_BASE+k,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});return r.ok}catch(e){return false}}
+function usedDays(){ // broj različitih dana u kojima je na ovom telefonu urađeno bar jedno pitanje (sva imena zajedno)
+  const set=new Set(); Object.keys(PROF.list).forEach(slug=>{const o=slug===PROF.active?S:readLocal(slug); Object.entries((o&&o.days)||{}).forEach(([d,n])=>{if(n>0)set.add(d)})});
+  return set.size }
 function firstUse(){ // najraniji trag na ovom telefonu: kad je upisano ime ili dan prvog odgovora
   let t=Date.now(); Object.values(PROF.list).forEach(p=>{if(p&&p.c)t=Math.min(t,p.c)});
   Object.keys(PROF.list).forEach(slug=>{const o=slug===PROF.active?S:readLocal(slug); Object.keys((o&&o.days)||{}).forEach(d=>{const x=Date.parse(d+"T12:00:00"); if(x)t=Math.min(t,x)})});
@@ -1693,6 +1697,7 @@ async function countUse(opened){
     const td=ymd(Date.now()); if(c.day!==td&&await cntHit("aktivni-"+td)){c.day=td;put()}
     c.names=Array.isArray(c.names)?c.names:[];
     for(const sl of Object.keys(PROF.list)) if(!c.names.includes(sl)&&await cntHit("imena")){c.names.push(sl);put()}
+    const ud=usedDays(); for(const n of [3,7]) if(ud>=n&&!c["d"+n]&&await cntHit("dani-"+n)){c["d"+n]=1;put()}
     if(opened)await cntHit("otvaranja");
   }catch(e){} finally{cntBusy=false}
 }

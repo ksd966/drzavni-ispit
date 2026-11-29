@@ -48,6 +48,8 @@ button{font:600 15px Onest,system-ui,sans-serif;border:1px solid var(--line);bac
     <div class="tile"><b id="t-names">–</b><span>upisanih imena</span></div>
     <div class="tile"><b id="t-pre">–</b><span>počeli pre brojača (vraćeni iz telefona)</span></div>
     <div class="tile"><b id="t-open">–</b><span>otvaranja od uključenja brojača</span></div>
+    <div class="tile"><b id="t-d3">–</b><span>telefona koristilo bar 3 dana</span></div>
+    <div class="tile"><b id="t-d7">–</b><span>telefona koristilo bar 7 dana</span></div>
   </div>
   <section class="card">
     <div class="eyebrow">Kad su ljudi počeli da uče</div>
@@ -66,6 +68,7 @@ button{font:600 15px Onest,system-ui,sans-serif;border:1px solid var(--line);bac
     <li>Brojač je uključen 22. 10. 2026. Pre toga aplikacija nije slala ništa, pa za ranije dane nema podataka o otvaranjima.</li>
     <li>Istorija od objavljivanja se vraća iz samih telefona: svaki telefon pamti dan kad je ime upisano. Kad korisnik ponovo otvori aplikaciju (sa internetom), javlja samo taj dan. Ko više ne otvara aplikaciju, ne može da se izbroji.</li>
     <li>Posete po danima, odakle ljudi dolaze i sa kojih telefona: <a href="https://ksd996.goatcounter.com/">ksd996.goatcounter.com</a> (od 22. 10. 2026, uz prijavu). Adresa sa „?izvor=aplikacija” znači otvaranje sa ikonice na početnom ekranu, a bez toga Safari ili Viber.</li>
+    <li>„Koristilo bar 3 (7) dana”: telefoni na kojima je pitanje urađeno u bar 3 (7) različitih dana; samo otvaranje se ne računa. Broji se od verzije 4.7 (29. 11. 2026), i to unazad iz istorije na telefonu, čim ga korisnik otvori. Ko više ne otvara aplikaciju, ne ulazi u ovaj broj.</li>
     <li>Isti čovek se broji dva puta ako koristi i Safari i aplikaciju sa početnog ekrana, jer iPhone za njih čuva podatke odvojeno.</li>
   </ul>
 </main>
@@ -115,7 +118,7 @@ function table(el,rows,unit){el.innerHTML="";const tr=document.createElement("tr
 async function load(){
   const prog=document.getElementById("prog"); const btn=document.getElementById("again"); btn.disabled=true;
   const sd=days(FIRST), ad=days(CNT_START), today=ymd(new Date());
-  const keys=["uredjaji","imena","pre-brojaca","otvaranja"].concat(sd.map(d=>"start-"+ymd(d)),ad.map(d=>"aktivni-"+ymd(d)));
+  const keys=["uredjaji","imena","pre-brojaca","otvaranja","dani-3","dani-7"].concat(sd.map(d=>"start-"+ymd(d)),ad.map(d=>"aktivni-"+ymd(d)));
   const val={}; let k=0;
   for(const key of keys){ prog.textContent=`Učitavam ${++k}/${keys.length}…`;
     const fromCache=key in cache; val[key]=await get(key);
@@ -127,6 +130,7 @@ async function load(){
   document.getElementById("t-names").textContent=fmt(val["imena"]);
   document.getElementById("t-pre").textContent=fmt(val["pre-brojaca"]);
   document.getElementById("t-open").textContent=fmt(val["otvaranja"]);
+  document.getElementById("t-d3").textContent=fmt(val["dani-3"]); document.getElementById("t-d7").textContent=fmt(val["dani-7"]);
   const sr=sd.map(d=>({d,v:val["start-"+ymd(d)]})), ar=ad.map(d=>({d,v:val["aktivni-"+ymd(d)]}));
   chart(document.getElementById("c-start"),document.getElementById("r-start"),sr,"telefona počelo",sd.findIndex(d=>ymd(d)===ymd(CNT_START)));
   chart(document.getElementById("c-act"),document.getElementById("r-act"),ar,"aktivnih telefona",null);
